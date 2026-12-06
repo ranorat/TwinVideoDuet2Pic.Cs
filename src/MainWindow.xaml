@@ -1,0 +1,155 @@
+﻿<Window x:Class="TwinVideoDuet2Pic.Cs.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ツインビデオデュエット2Pic (C# .NET 10版)" Height="820" Width="1300" MinWidth="1150" MinHeight="760">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. 映像表示エリア（左右分割） -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左ペイン -->
+            <GroupBox Header="左" Grid.Column="0" Margin="5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="Black" Margin="2">
+                        <Image x:Name="ImageLeft" Stretch="Uniform" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="2">
+                        <Button Content="左 読込" Width="170" Margin="1" Click="BtnLoadLeft_Click"/>
+                        <Button Content="再生/停止" Width="170" Margin="1" Click="BtnPlayLeft_Click"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="2">
+                        <Button Content="[&lt;] コマ戻し" Width="170" Margin="1" Click="BtnPrevLeft_Click"/>
+                        <Button Content="コマ送り [&gt;]" Width="170" Margin="1" Click="BtnNextLeft_Click"/>
+                    </StackPanel>
+                    <Slider x:Name="SliderLeft" Grid.Row="3" Margin="2" Thumb.DragStarted="SliderLeft_DragStarted" Thumb.DragCompleted="SliderLeft_DragCompleted" ValueChanged="SliderLeft_ValueChanged"/>
+                    <TextBlock x:Name="TxtTimeLeft" Text="00:00 (Frame: 0)" HorizontalAlignment="Center" Grid.Row="4" Margin="2"/>
+                </Grid>
+            </GroupBox>
+
+            <!-- 右ペイン -->
+            <GroupBox Header="右" Grid.Column="1" Margin="5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="Black" Margin="2">
+                        <Image x:Name="ImageRight" Stretch="Uniform" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="2">
+                        <Button Content="右 読込" Width="170" Margin="1" Click="BtnLoadRight_Click"/>
+                        <Button Content="再生/停止" Width="170" Margin="1" Click="BtnPlayRight_Click"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="2">
+                        <Button Content="[&lt;] コマ戻し" Width="170" Margin="1" Click="BtnPrevRight_Click"/>
+                        <Button Content="コマ送り [&gt;]" Width="170" Margin="1" Click="BtnNextRight_Click"/>
+                    </StackPanel>
+                    <Slider x:Name="SliderRight" Grid.Row="3" Margin="2" Thumb.DragStarted="SliderRight_DragStarted" Thumb.DragCompleted="SliderRight_DragCompleted" ValueChanged="SliderRight_ValueChanged"/>
+                    <TextBlock x:Name="TxtTimeRight" Text="00:00 (Frame: 0)" HorizontalAlignment="Center" Grid.Row="4" Margin="2"/>
+                </Grid>
+            </GroupBox>
+        </Grid>
+
+        <!-- 2. 下部コントロール群 -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+            
+            <!-- フレームマーカー群 (全5個) -->
+            <GroupBox Header="フレームマーカー (全5個)" Margin="5" Padding="5">
+                <StackPanel>
+                    <ItemsControl x:Name="MarkerItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                    <Button Content="{Binding MarkerNameSave}" Width="70" Margin="1" Click="BtnSaveMarker_Click" Tag="{Binding Index}"/>
+                                    <Button Content="読込" Width="45" Margin="1" Click="BtnLoadMarker_Click" Tag="{Binding Index}"/>
+                                    <Button Content="クリア" Width="45" Margin="1" Click="BtnClearMarker_Click" Tag="{Binding Index}"/>
+                                    <TextBlock Text="{Binding StatusText}" Width="160" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </GroupBox>
+
+            <!-- 同時操作・アクションボタン群 -->
+            <GroupBox Header="同期・一括操作" Margin="5" Padding="5">
+                <StackPanel Width="220">
+                    <Button Content="左右入れ替え" Margin="2" Click="BtnSwap_Click"/>
+                    <UniformGrid Columns="2" Margin="2">
+                        <CheckBox x:Name="ChkSyncSlider" Content="スライダー同期" VerticalAlignment="Center" Checked="ChkSyncSlider_Checked"/>
+                        <CheckBox x:Name="ChkGrid" Content="格子線表示" VerticalAlignment="Center" Checked="ChkGrid_Changed" Unchecked="ChkGrid_Changed"/>
+                    </UniformGrid>
+<!--                    <Button Content="同時 再生/一時停止" Margin="2" Click="BtnSyncPlay_Click"/> -->
+                    <Button x:Name="BtnSyncPlay" Content="同時 再生/一時停止" Margin="2" Click="BtnSyncPlay_Click"/>
+                    <UniformGrid Columns="2" Margin="2">
+                        <Button Content="[&lt;] 同時 コマ戻し" Click="BtnSyncPrev_Click"/>
+                        <Button Content="同時 コマ送り [&gt;]" Click="BtnSyncNext_Click"/>
+                    </UniformGrid>
+                    <UniformGrid Columns="2" Margin="2">
+                        <Button Content="↺ 左回転" Click="BtnRotateLeft_Click"/>
+                        <Button Content="右回転 ↻" Click="BtnRotateRight_Click"/>
+                    </UniformGrid>
+                    <Button Content="左右同時 画像保存" Margin="2" Click="BtnSaveSnapshots_Click"/>
+                </StackPanel>
+            </GroupBox>
+
+            <!-- SBS評価 & フレーム差分情報群 -->
+            <GroupBox Header="SBS評価設定・スコア" Margin="5" Padding="5">
+                <StackPanel Width="220">
+                    <CheckBox x:Name="ChkSbsEnabled" Content="SBS評価を有効にする" Margin="2,5" Checked="ChkSbsEnabled_Changed" Unchecked="ChkSbsEnabled_Changed"/>
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <TextBlock Text="視差:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="TxtBaseline" Text="6.5" Width="50" VerticalAlignment="Center" LostFocus="TxtBaseline_LostFocus"/>
+                        <TextBlock Text="cm (1-50)" VerticalAlignment="Center" Margin="5,0,5,0"/>
+                        <Button Content="R" Width="25" Click="BtnResetBaseline_Click"/>
+                    </StackPanel>
+                    
+                    <!-- 3つのSBS評価結果 -->
+                    <DockPanel Margin="2">
+                        <Button Content="抽出" Width="45" DockPanel.Dock="Right" Click="BtnExtractHorizontal_Click"/>
+                        <TextBlock x:Name="LblScoreHorizontal" Text="①水平移動: 0.0%" Background="Black" Foreground="White" Padding="4" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Margin="2">
+                        <Button Content="抽出" Width="45" DockPanel.Dock="Right" Click="BtnExtractCameraRot_Click"/>
+                        <TextBlock x:Name="LblScoreCameraRot" Text="②カメラ回転: 0.0%" Background="Black" Foreground="White" Padding="4" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Margin="2">
+                        <Button Content="抽出" Width="45" DockPanel.Dock="Right" Click="BtnExtractObjRot_Click"/>
+                        <TextBlock x:Name="LblScoreObjRot" Text="③物体回転: 0.0%" Background="Black" Foreground="White" Padding="4" VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <TextBlock x:Name="TxtDiff" Text="時間差: 0ms (フレーム差: 0)" FontWeight="Bold" Margin="2,8,2,2"/>
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+
+        <!-- 3. ステータスバー -->
+        <StatusBar Grid.Row="2">
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock x:Name="TxtStatusVersion" 
+                           Text="TwinVideoDuet2Pic.Cs | © 2026 ranorat (クリックしてライセンス表示)" 
+                           Foreground="Gray" Cursor="Hand" MouseLeftButtonUp="StatusBar_Click"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

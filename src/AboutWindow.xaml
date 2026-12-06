@@ -1,0 +1,25 @@
+<Window x:Class="TwinVideoDuet2Pic.Cs.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="バージョン情報 / ライセンス" Height="550" Width="650" 
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- アプリ名・バージョン (C#側からバインドまたは設定) -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="ツインビデオデュエット2Pic (C# .NET 10版)" FontSize="16" FontWeight="Bold"/>
+            <TextBlock x:Name="TxtVersionInfo" Text="Version 1.0.4 | © 2026 ranorat" Foreground="Gray" Margin="0,2,0,0"/>
+        </StackPanel>
+        
+        <!-- ライセンス表示用テキストボックス -->
+        <TextBox x:Name="TxtLicense" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" 
+                 VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11" Padding="5"/>
+
+        <Button Grid.Row="2" Content="閉じる" Width="100" HorizontalAlignment="Right" Margin="0,10,0,0" Click="CloseButton_Click"/>
+    </Grid>
+</Window>
